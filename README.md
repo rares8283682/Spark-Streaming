@@ -145,3 +145,23 @@ After this lab, you should:
 - Have a working Kafka → Spark Streaming pipeline
 - Understand Spark Streaming at a high level
 - Be comfortable reading and transforming streaming data
+
+
+---
+
+## Reflection Questions & Answers
+
+1. **How is Spark Streaming different from a Kafka consumer?**
+   - A standard Kafka consumer processes **one message at a time** in an imperative Python loop (`for msg in consumer:`), where you manually track state, parsing, and commits.
+   - Spark Structured Streaming treats the stream as an **unbounded, continuously growing table** and processes incoming records in **micro-batches**, allowing you to run declarative DataFrame/SQL operations (`select`, `filter`, `groupBy`, window aggregations) across distributed workers with built-in fault tolerance and checkpointing.
+
+2. **What role does Kafka play in this pipeline?**
+   - Kafka acts as the **durable, decoupled ingestion and storage layer (message buffer)**. It safely stores incoming transaction events on disk, handles backpressure if Spark slows down or restarts, and allows multiple independent consumers or Spark jobs to read the same stream.
+
+3. **What role does Spark play?**
+   - Spark acts as the **distributed computation and transformation engine**. It pulls micro-batches from Kafka, deserializes and structures the raw bytes into typed DataFrames, filters/transforms the data, and writes the results to output sinks (console, memory, or storage).
+
+4. **Why separate data storage (Kafka) from computation (Spark)?**
+   - **Independent scaling:** You can scale Kafka brokers for higher ingestion/retention independently from scaling Spark executors for heavier transformations.
+   - **Fault isolation & replayability:** If the Spark job crashes or its logic changes, the raw data remains safely stored in Kafka and can be replayed without losing events.
+   - **Multiple consumers:** Other microservices or analytics jobs can consume the exact same Kafka topic concurrently without interfering with Spark.
